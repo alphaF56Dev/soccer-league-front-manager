@@ -11,6 +11,7 @@ describe('FieldsCategory', () => {
   let fixture: ComponentFixture<FieldsCategory>;
   let fieldCategoryService: {
     listCategoriesByIdField: ReturnType<typeof vi.fn>;
+    listFieldsByIdCategory: ReturnType<typeof vi.fn>;
     changeFieldCategoryStatus: ReturnType<typeof vi.fn>;
   };
   let dialog: { open: ReturnType<typeof vi.fn> };
@@ -18,6 +19,7 @@ describe('FieldsCategory', () => {
   beforeEach(async () => {
     fieldCategoryService = {
       listCategoriesByIdField: vi.fn().mockReturnValue(of([])),
+      listFieldsByIdCategory: vi.fn().mockReturnValue(of([])),
       changeFieldCategoryStatus: vi.fn().mockReturnValue(
         of(new HttpResponse({ status: 200, body: { code: 1, message: 'Success', fieldsOverSlap: [] } }))
       ),
@@ -49,6 +51,14 @@ describe('FieldsCategory', () => {
     expect(fieldCategoryService.listCategoriesByIdField).toHaveBeenCalledWith(12);
   });
 
+  it('should load fields using the category endpoint when a category id is provided', () => {
+    fixture.componentRef.setInput('idCategory', 56);
+    fixture.detectChanges();
+
+    expect(fieldCategoryService.listFieldsByIdCategory).toHaveBeenCalledWith(56);
+    expect(fieldCategoryService.listCategoriesByIdField).not.toHaveBeenCalled();
+  });
+
   it('should open the field-category dialog with the selected field and category ids', () => {
     fixture.componentRef.setInput('idField', 12);
 
@@ -57,6 +67,17 @@ describe('FieldsCategory', () => {
     expect(dialog.open).toHaveBeenCalledWith(
       expect.any(Function),
       expect.objectContaining({ data: { idField: 12, idFieldCategory: 34 } })
+    );
+  });
+
+  it('should pass the selected category to the field-category dialog', () => {
+    fixture.componentRef.setInput('idCategory', 56);
+
+    component.openFieldCategoryForm();
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({ data: { idField: 0, idCategory: 56, idFieldCategory: null } })
     );
   });
 

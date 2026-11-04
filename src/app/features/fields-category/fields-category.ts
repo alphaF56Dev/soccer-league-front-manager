@@ -13,6 +13,7 @@ import { FieldCategoryCe } from './field-category-ce/field-category-ce';
 })
 export class FieldsCategory implements OnChanges {
   @Input() idField = 0;
+  @Input() idCategory = 0;
 
   fieldCategories: FieldCategoryDto[] = [];
   errorMsg = '';
@@ -27,15 +28,22 @@ export class FieldsCategory implements OnChanges {
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['idField'] && this.idField > 0) {
-      this.getFieldCategories(this.idField);
+    if (
+      (changes['idField'] || changes['idCategory']) &&
+      (this.idCategory > 0 || this.idField > 0)
+    ) {
+      this.getFieldCategories();
     }
   }
 
-  private getFieldCategories(idField: number): void {
+  private getFieldCategories(): void {
     this.isLoading = true;
     this.errorMsg = '';
-    this.fieldCategorySrv.listCategoriesByIdField(idField).subscribe({
+    const categories$ =
+      this.idCategory > 0
+        ? this.fieldCategorySrv.listFieldsByIdCategory(this.idCategory)
+        : this.fieldCategorySrv.listCategoriesByIdField(this.idField);
+    categories$.subscribe({
       next: (res) => {
         this.fieldCategories = res;
         this.isLoading = false;
@@ -56,13 +64,14 @@ export class FieldsCategory implements OnChanges {
       maxWidth: '95vw',
       data: {
         idField: this.idField,
+        idCategory: this.idCategory || null,
         idFieldCategory: idFieldCategory ?? null,
       },
     });
 
     dialogRef.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.getFieldCategories(this.idField);
+        this.getFieldCategories();
       }
     });
   }
@@ -91,7 +100,7 @@ export class FieldsCategory implements OnChanges {
             return;
           }
 
-          this.getFieldCategories(this.idField);
+          this.getFieldCategories();
         },
         error: (error: unknown) => {
           this.updatingFieldCategoryIds.delete(fieldCategory.idFieldCategory);

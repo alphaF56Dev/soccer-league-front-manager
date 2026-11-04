@@ -4,7 +4,10 @@
 
 <div class="max-h-[75vh] overflow-y-auto p-4">
   <form #fieldCategoryForm="ngForm" class="grid grid-cols-1 gap-4 md:grid-cols-2">
-    <label class="block text-sm font-medium text-gray-700 md:col-span-2">
+    <label
+      *ngIf="!data.idCategory"
+      class="block text-sm font-medium text-gray-700 md:col-span-2"
+    >
       Category
       <select
         [(ngModel)]="selectedCategoryId"
@@ -15,6 +18,24 @@
         <option [ngValue]="0" disabled>Select a category</option>
         <option *ngFor="let category of categories" [ngValue]="category.idCategoryLeague">
           {{ category.name }} - [ {{ category.minAge }} - {{ category.maxAge }} years ]
+        </option>
+      </select>
+    </label>
+
+    <label
+      *ngIf="data.idCategory && !isEdit"
+      class="block text-sm font-medium text-gray-700 md:col-span-2"
+    >
+      Field
+      <select
+        [(ngModel)]="fieldCategory.idField.idField"
+        name="field"
+        required
+        class="mt-1 w-full rounded-md border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400"
+      >
+        <option [ngValue]="0" disabled>Select a field</option>
+        <option *ngFor="let field of fields" [ngValue]="field.idField">
+          {{ field.name }} - {{ field.municipalityName }}
         </option>
       </select>
     </label>
@@ -83,8 +104,10 @@
         [disabled]="
           !fieldCategoryForm.form.valid ||
           !hasSelectedMatchDay ||
+          (fieldCategory.idField.idField ?? 0) <= 0 ||
           selectedCategoryId <= 0 ||
           isLoading ||
+          isLoadingFields ||
           isSaving ||
           !!successMsg
         "
@@ -96,6 +119,7 @@
   </form>
 
   <p *ngIf="isLoading" class="mt-4 text-center text-gray-600">Loading field category...</p>
+  <p *ngIf="isLoadingFields" class="mt-4 text-center text-gray-600">Loading fields...</p>
   <p *ngIf="successMsg" class="mt-4 text-center text-green-700">{{ successMsg }}</p>
   <p *ngIf="errorMsg" class="mt-4 text-center text-red-600">{{ errorMsg }}</p>
   <ul *ngIf="fieldsOverSlap.length > 0" class="mt-2 list-inside list-disc text-sm text-red-600">

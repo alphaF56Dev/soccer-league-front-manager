@@ -19,6 +19,12 @@ export class FieldCategoryService {
     );
   }
 
+  listFieldsByIdCategory(idCategory: number): Observable<FieldCategoryDto[]> {
+    return this.http.get<FieldCategoryDto[]>(
+      `${this.urlApi}list-fields-by-id-category/${idCategory}`
+    );
+  }
+
   getFieldCategoryById(idFieldCategory: number): Observable<FieldCategory> {
     return this.http.get<FieldCategory>(
       `${this.urlApi}get-field-by-id/${idFieldCategory}`

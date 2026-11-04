@@ -1,6 +1,6 @@
 <div class="w-full rounded-lg bg-white p-6 shadow-lg">
   <div class="mb-6 flex items-center justify-between">
-    <h2 class="text-2xl font-bold text-gray-800">Field Schedule</h2>
+    <h2 class="text-2xl font-bold text-gray-800">Field Schedules</h2>
     <button
       type="button"
       (click)="openFieldCategoryForm()"
@@ -17,7 +17,7 @@
     *ngIf="!isLoading && !errorMsg && fieldCategories.length === 0"
     class="py-4 text-center text-gray-600"
   >
-    No categories are assigned to this field.
+    {{ idCategory > 0 ? 'No fields are assigned to this category.' : 'No categories are assigned to this field.' }}
   </p>
 
   <div *ngIf="!isLoading && !errorMsg && fieldCategories.length > 0" class="grid grid-cols-1 gap-6 md:grid-cols-2">
