@@ -16,7 +16,9 @@ export class FieldsCategory implements OnChanges {
 
   fieldCategories: FieldCategoryDto[] = [];
   errorMsg = '';
+  statusErrorMsg = '';
   isLoading = false;
+  updatingFieldCategoryIds = new Set<number>();
 
   constructor(
     private fieldCategorySrv: FieldCategoryService,
@@ -63,5 +65,55 @@ export class FieldsCategory implements OnChanges {
         this.getFieldCategories(this.idField);
       }
     });
+  }
+
+  changeFieldCategoryStatus(fieldCategory: FieldCategoryDto): void {
+    const newStatus = !fieldCategory.isActive;
+    const action = newStatus ? 'activate' : 'inactivate';
+    const confirmed = window.confirm(
+      `Are you sure you want to ${action} this field schedule?`
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    this.statusErrorMsg = '';
+    this.updatingFieldCategoryIds.add(fieldCategory.idFieldCategory);
+    this.fieldCategorySrv
+      .changeFieldCategoryStatus(fieldCategory.idFieldCategory, newStatus)
+      .subscribe({
+        next: (response) => {
+          this.updatingFieldCategoryIds.delete(fieldCategory.idFieldCategory);
+          if (response.status !== 200 || response.body?.code !== 1) {
+            this.statusErrorMsg =
+              response.body?.message || 'Unable to update the field schedule status.';
+            this.cd.markForCheck();
+            return;
+          }
+
+          this.getFieldCategories(this.idField);
+        },
+        error: (error: unknown) => {
+          this.updatingFieldCategoryIds.delete(fieldCategory.idFieldCategory);
+          this.statusErrorMsg = this.getStatusErrorMessage(error);
+          this.cd.markForCheck();
+        },
+      });
+  }
+
+  private getStatusErrorMessage(error: unknown): string {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'error' in error &&
+      error.error &&
+      typeof error.error === 'object' &&
+      'message' in error.error &&
+      typeof error.error.message === 'string'
+    ) {
+      return error.error.message;
+    }
+
+    return 'Unable to update the field schedule status. Please try again.';
   }
 }

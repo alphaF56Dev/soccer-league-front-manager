@@ -34,4 +34,15 @@ export class FieldCategoryService {
       { observe: 'response' }
     );
   }
+
+  changeFieldCategoryStatus(
+    idFieldCategory: number,
+    newStatus: boolean
+  ): Observable<HttpResponse<FieldAvailabilityResultDto>> {
+    return this.http.put<FieldAvailabilityResultDto>(
+      `${this.urlApi}change-status/${idFieldCategory}/${newStatus}`,
+      {},
+      { observe: 'response' }
+    );
+  }
 }
