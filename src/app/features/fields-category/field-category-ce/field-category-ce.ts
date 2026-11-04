@@ -4,8 +4,10 @@ import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angula
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { CategoryService } from '../../../core/services/category.service';
+import { FieldService } from '../../../core/services/field.service';
 import { FieldCategoryService } from '../../../core/services/field-category.service';
 import { Category } from '../../../shared/models/category.model';
+import { FieldDto } from '../../../shared/models/field.model';
 import {
   FieldAvailabilityResultDto,
   FieldCategory,
@@ -14,6 +16,7 @@ import { finalize } from 'rxjs';
 
 interface FieldCategoryDialogData {
   idField: number;
+  idCategory?: number | null;
   idFieldCategory?: number | null;
 }
 
@@ -41,6 +44,7 @@ export class FieldCategoryCe implements OnInit, OnDestroy {
   ];
 
   categories: Category[] = [];
+  fields: FieldDto[] = [];
   fieldCategory: FieldCategory = {
     idField: { idField: 0 },
     idCategoryLeague: { idCategoryLeague: 0 },
@@ -52,6 +56,7 @@ export class FieldCategoryCe implements OnInit, OnDestroy {
   selectedCategoryId = 0;
   isEdit = false;
   isLoading = false;
+  isLoadingFields = false;
   isSaving = false;
   successMsg = '';
   errorMsg = '';
@@ -60,6 +65,7 @@ export class FieldCategoryCe implements OnInit, OnDestroy {
 
   constructor(
     private categorySrv: CategoryService,
+    private fieldSrv: FieldService,
     private fieldCategorySrv: FieldCategoryService,
     public dialogRef: MatDialogRef<FieldCategoryCe>,
     @Inject(MAT_DIALOG_DATA) public data: FieldCategoryDialogData,
@@ -69,10 +75,15 @@ export class FieldCategoryCe implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isEdit = !!this.data.idFieldCategory;
     this.fieldCategory.idField.idField = this.data.idField;
+    if (this.data.idCategory) {
+      this.selectedCategoryId = this.data.idCategory;
+    }
     this.loadCategories();
 
     if (this.data.idFieldCategory) {
       this.loadFieldCategory(this.data.idFieldCategory);
+    } else if (this.data.idCategory) {
+      this.loadFields();
     }
   }
 
@@ -90,7 +101,9 @@ export class FieldCategoryCe implements OnInit, OnDestroy {
     this.errorMsg = '';
     this.fieldsOverSlap = [];
     this.isSaving = true;
-    this.fieldCategory.idField.idField = this.data.idField;
+    if (this.data.idField > 0) {
+      this.fieldCategory.idField.idField = this.data.idField;
+    }
     this.fieldCategory.idCategoryLeague.idCategoryLeague = this.selectedCategoryId;
     this.fieldCategory.matchDays = this.matchDays
       .filter((day) => day.selected)
@@ -130,6 +143,22 @@ export class FieldCategoryCe implements OnInit, OnDestroy {
       },
       error: () => {
         this.errorMsg = 'Unable to load categories. Please contact your support.';
+        this.cd.markForCheck();
+      },
+    });
+  }
+
+  private loadFields(): void {
+    this.isLoadingFields = true;
+    this.fieldSrv.listFields().subscribe({
+      next: (fields) => {
+        this.fields = fields;
+        this.isLoadingFields = false;
+        this.cd.markForCheck();
+      },
+      error: () => {
+        this.isLoadingFields = false;
+        this.errorMsg = 'Unable to load fields. Please contact your support.';
         this.cd.markForCheck();
       },
     });

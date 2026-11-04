@@ -115,6 +115,16 @@
       </div>
     </form>
 
+    <div class="mt-8" *ngIf="isEdit">
+      <mat-tab-group>
+        <mat-tab label="Fields">
+          <app-fields-category
+            [idCategory]="category.idCategoryLeague ?? 0"
+          ></app-fields-category>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+
     <!-- Mensajes -->
     <p *ngIf="successMsg" class="mt-4 text-green-600 text-center">{{ successMsg }}</p>
     <p *ngIf="errorMsg" class="mt-4 text-red-600 text-center">{{ errorMsg }}</p>

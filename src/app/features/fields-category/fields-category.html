@@ -1,6 +1,6 @@
 <div class="w-full rounded-lg bg-white p-6 shadow-lg">
   <div class="mb-6 flex items-center justify-between">
-    <h2 class="text-2xl font-bold text-gray-800">Field Schedule</h2>
+    <h2 class="text-2xl font-bold text-gray-800">Field Schedules</h2>
     <button
       type="button"
       (click)="openFieldCategoryForm()"
@@ -12,11 +12,12 @@
 
   <p *ngIf="isLoading" class="py-4 text-center text-gray-600">Loading field categories...</p>
   <p *ngIf="errorMsg" class="py-4 text-center text-red-600">{{ errorMsg }}</p>
+  <p *ngIf="statusErrorMsg" class="py-4 text-center text-red-600">{{ statusErrorMsg }}</p>
   <p
     *ngIf="!isLoading && !errorMsg && fieldCategories.length === 0"
     class="py-4 text-center text-gray-600"
   >
-    No categories are assigned to this field.
+    {{ idCategory > 0 ? 'No fields are assigned to this category.' : 'No categories are assigned to this field.' }}
   </p>
 
   <div *ngIf="!isLoading && !errorMsg && fieldCategories.length > 0" class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -33,6 +34,15 @@
           Schedule: {{ fieldCategory.startHour }} - {{ fieldCategory.endHour }}
         </p>
         <p class="text-sm text-gray-600">Match Days: {{ fieldCategory.matchDays }}</p>
+        <p class="text-sm text-gray-600">
+          Status:
+          <span
+            class="rounded px-2 py-1 text-white"
+            [ngClass]="fieldCategory.isActive ? 'bg-green-600' : 'bg-red-600'"
+          >
+            {{ fieldCategory.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </p>
       </div>
       <div class="mt-4 flex gap-2">
         <button
@@ -44,9 +54,14 @@
         </button>
         <button
           type="button"
-          class="rounded-md bg-red-600 px-3 py-1 text-white hover:bg-red-700 focus:ring-2 focus:ring-red-400"
+          (click)="changeFieldCategoryStatus(fieldCategory)"
+          [disabled]="updatingFieldCategoryIds.has(fieldCategory.idFieldCategory)"
+          class="rounded-md px-3 py-1 text-white focus:ring-2"
+          [ngClass]="fieldCategory.isActive ? 'bg-red-600 hover:bg-red-700 focus:ring-red-400' : 'bg-green-600 hover:bg-green-700 focus:ring-green-400'"
+          [class.cursor-not-allowed]="updatingFieldCategoryIds.has(fieldCategory.idFieldCategory)"
+          [class.opacity-50]="updatingFieldCategoryIds.has(fieldCategory.idFieldCategory)"
         >
-          Inactivate
+          {{ fieldCategory.isActive ? 'Inactivate' : 'Activate' }}
         </button>
       </div>
     </div>
