@@ -24,7 +24,8 @@ export interface FieldCategoryDto {
 
     startHour: string,
     endHour: string,
-    matchDays: string
+    matchDays: string,
+    isActive: boolean
 }
 
 export interface FieldAvailabilityResultDto {

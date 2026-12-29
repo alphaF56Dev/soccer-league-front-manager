@@ -20,6 +20,8 @@ import { Teams } from './features/teams/teams';
 import { TeamCe } from './features/teams/team-ce/team-ce';
 import { Fields } from './features/fields/fields';
 import { FieldCe } from './features/fields/field-ce/field-ce';
+import { Tournaments } from './features/tournaments/tournaments';
+import { TournamentCe } from './features/tournaments/tournament-ce/tournament-ce';
 
 export const routes: Routes = [
     {path: '', redirectTo: 'login', pathMatch:'full'},
@@ -51,5 +53,8 @@ export const routes: Routes = [
     {path: 'edit-team/:idTeam', component: TeamCe, canActivate: [authGuard]},
     {path: 'fields', component: Fields, canActivate: [authGuard]},
     {path: 'field-form', component: FieldCe, canActivate: [authGuard]},
-    {path: 'edit-field/:idField', component: FieldCe, canActivate: [authGuard]}
+    {path: 'edit-field/:idField', component: FieldCe, canActivate: [authGuard]},
+    {path: 'tournaments', component: Tournaments, canActivate: [authGuard]},
+    {path: 'tournament-form', component: TournamentCe, canActivate: [authGuard]},
+    {path: 'edit-tournament/:idTournament', component: TournamentCe, canActivate: [authGuard]}
 ];

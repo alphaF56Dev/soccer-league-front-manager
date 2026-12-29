@@ -1,0 +1,61 @@
+<div class="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-700 to-green-900">
+  <div class="w-full max-w-5xl rounded-lg shadow-lg p-6 bg-white/80 backdrop-blur-sm">
+    <div class="flex flex-col items-center mb-6">
+      <app-menu-button></app-menu-button>
+      <img src="assets/soccer-ball.png" alt="Soccer Logo" class="w-16 h-16 mb-2" />
+      <h1 class="text-2xl font-bold text-gray-800">Tournaments</h1>
+      <p class="text-gray-500 text-sm">List of tournaments</p>
+      <button
+        (click)="addTournament()"
+        class="mt-4 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:ring-2 focus:ring-green-400"
+      >
+        + Add
+      </button>
+    </div>
+
+    <div class="overflow-x-auto rounded-md border border-gray-200 shadow-inner">
+      <table class="w-full border-collapse">
+        <thead class="bg-green-700 text-white">
+          <tr>
+            <th class="px-4 py-2 text-left">Tournament Name</th>
+            <th class="px-4 py-2 text-left">Start Date</th>
+            <th class="px-4 py-2 text-left">End Date</th>
+            <th class="px-4 py-2 text-left">Match Days</th>
+            <th class="px-4 py-2 text-left">Category League</th>
+            <th class="px-4 py-2 text-center">Options</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tournament of tournaments$ | async" class="border-b hover:bg-green-50">
+            <td class="px-4 py-2">{{ tournament.tournamentName }}</td>
+            <td class="px-4 py-2">{{ tournament.startDate }}</td>
+            <td class="px-4 py-2">{{ tournament.endDate }}</td>
+            <td class="px-4 py-2">{{ formatMatchDays(tournament.matchDays) }}</td>
+            <td class="px-4 py-2">{{ tournament.idCategoryLeague.name }}</td>
+            <td class="px-4 py-2 text-center">
+              <button
+                type="button"
+                class="px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-400"
+                (click)="modifyTournament(getTournamentId(tournament))"
+              >
+                ✏️ Edit
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p
+      *ngIf="errorMsg"
+      role="alert"
+      class="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-center text-red-700"
+    >
+      {{ errorMsg }}
+    </p>
+
+    <p class="mt-6 text-center text-sm text-gray-500">
+      © 2026 Soccer League Management
+    </p>
+  </div>
+</div>

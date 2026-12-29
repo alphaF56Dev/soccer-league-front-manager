@@ -3,9 +3,11 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from "@angular/material/select";
 import { MatRadioModule } from '@angular/material/radio';
+import { MatTabsModule } from '@angular/material/tabs';
 import { CategoryService } from '../../../core/services/category.service';
 import { Category } from '../../../shared/models/category.model';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FieldsCategory } from '../../fields-category/fields-category';
 
 @Component({
   selector: 'app-category-ce',
@@ -13,7 +15,9 @@ import { ActivatedRoute, Router } from '@angular/router';
     CommonModule, 
     FormsModule,
     MatSelectModule,
-    MatRadioModule
+    MatRadioModule,
+    MatTabsModule,
+    FieldsCategory
   ],
   templateUrl: './category-ce.html',
   styleUrl: './category-ce.css',

@@ -19,6 +19,12 @@ export class FieldCategoryService {
     );
   }
 
+  listFieldsByIdCategory(idCategory: number): Observable<FieldCategoryDto[]> {
+    return this.http.get<FieldCategoryDto[]>(
+      `${this.urlApi}list-fields-by-id-category/${idCategory}`
+    );
+  }
+
   getFieldCategoryById(idFieldCategory: number): Observable<FieldCategory> {
     return this.http.get<FieldCategory>(
       `${this.urlApi}get-field-by-id/${idFieldCategory}`
@@ -31,6 +37,17 @@ export class FieldCategoryService {
     return this.http.post<FieldAvailabilityResultDto>(
       `${this.urlApi}save-field-category`,
       fieldCategory,
+      { observe: 'response' }
+    );
+  }
+
+  changeFieldCategoryStatus(
+    idFieldCategory: number,
+    newStatus: boolean
+  ): Observable<HttpResponse<FieldAvailabilityResultDto>> {
+    return this.http.put<FieldAvailabilityResultDto>(
+      `${this.urlApi}change-status/${idFieldCategory}/${newStatus}`,
+      {},
       { observe: 'response' }
     );
   }
