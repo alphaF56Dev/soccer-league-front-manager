@@ -51,6 +51,10 @@ export class Menu {
     this.router.navigate(['/positions']);
   }
 
+  goToTournaments(){
+    this.router.navigate(['/tournaments']);
+  }
+
   goToTeams(){
     this.router.navigate(['/teams']);
   }
